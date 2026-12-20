@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Totem Skin</title>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+
+<main>
+  <header>
+    <h1>Totem Skin</h1>
+  </header>
+
+  <section class="step" aria-labelledby="h1s">
+    <div class="step-head"><span class="num">1</span><h2 id="h1s">选择 .mcpack 文件</h2></div>
+    <label class="drop" id="packDrop" for="packIn">
+      <strong>选择或拖入 .mcpack 文件</strong>
+      <span id="packName">尚未选择文件</span>
+      <input type="file" id="packIn" accept=".mcpack,.zip,.mcaddon,application/zip">
+    </label>
+    <div class="info" id="packInfo" hidden>
+      <div class="info-row"><span class="tag">文件夹</span><span class="mono" id="folderShown"></span></div>
+      <div class="info-row"><span class="tag alex">Alex</span><span id="alexState" class="muted"></span></div>
+      <div class="info-row"><span class="tag steve">Steve</span><span id="steveState" class="muted"></span></div>
+    </div>
+    <p class="status" id="packStatus" role="status"></p>
+  </section>
+
+  <section class="step" aria-labelledby="h2s">
+    <div class="step-head"><span class="num">2</span><h2 id="h2s">准备图片并选择目标</h2></div>
+    <div class="tabs" role="group" aria-label="图片类型">
+      <button type="button" id="tabPhoto" aria-pressed="true">普通照片</button>
+      <button type="button" id="tabExpr" aria-pressed="false">制作表情</button>
+    </div>
+
+    <div class="panel" id="photoPanel">
+      <div class="photo-row">
+        <div class="thumb empty" id="thumb">尚未选择照片</div>
+        <div class="photo-side">
+          <label class="drop" id="imgDrop" for="imgIn">
+            <strong>选择皮肤照片</strong>
+            <span id="imgName">PNG、JPG 或 WebP</span>
+            <input type="file" id="imgIn" accept="image/*">
+          </label>
+          <p class="muted mono" id="imgDims"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="exprPanel" hidden>
+      <label class="drop" id="exprDrop" for="exprIn">
+        <strong>选择 64&times;64 皮肤 (PNG)</strong>
+        <span id="exprName">尚未选择皮肤</span>
+        <input type="file" id="exprIn" accept="image/png,image/*">
+      </label>
+      <p class="status" id="exprStatus" role="status"></p>
+      <div class="panel" id="exprOpts" hidden>
+        <div class="fields">
+          <label>眼睛类型<select id="eyeType"></select></label>
+          <label>眉毛类型<select id="browType"></select></label>
+        </div>
+        <div class="model-block">
+          <p class="lbl">眼睛样式 <span class="muted" id="eyeModelNote"></span></p>
+          <div class="models" id="eyeModels" role="radiogroup" aria-label="眼睛样式"></div>
+        </div>
+        <div class="model-block" id="browBlock">
+          <p class="lbl">眉毛样式 <span class="muted" id="browModelNote"></span></p>
+          <div class="models" id="browModels" role="radiogroup" aria-label="眉毛样式"></div>
+        </div>
+        <div class="tabs subtabs" role="group" aria-label="颜色与编辑器">
+          <button type="button" id="subAlis" aria-pressed="true">眉毛</button>
+          <button type="button" id="subLid" aria-pressed="false" hidden>眼睑</button>
+          <button type="button" id="subBack" aria-pressed="false">BackFace</button>
+        </div>
+        <div class="panel" id="paneAlis">
+          <div class="brow-color">
+            <label>眉毛<input type="color" id="cBrow" value="#3b2a1a"></label>
+            <button type="button" class="ghost" id="togglePal" aria-expanded="false" aria-controls="palGrid">显示皮肤中的颜色</button>
+          </div>
+          <div class="palette" id="palGrid" role="group" aria-label="取自皮肤脸部的眉毛颜色" hidden></div>
+        </div>
+        <div class="panel" id="paneLid" hidden>
+          <div class="brow-color">
+            <label>眼睑<input type="color" id="cLid" value="#a07860"></label>
+            <button type="button" class="ghost" id="toggleLid" aria-expanded="false" aria-controls="palGridLid">显示皮肤中的颜色</button>
+          </div>
+          <div class="palette" id="palGridLid" role="group" aria-label="取自皮肤脸部的眼睑颜色" hidden></div>
+        </div>
+        <div class="panel back-editor" id="paneBack" hidden>
+          <div class="tabs three" role="group" aria-label="BackFace 编辑工具">
+            <button type="button" id="toolPaint" aria-pressed="true">画笔</button>
+            <button type="button" id="toolPick" aria-pressed="false">取色</button>
+            <button type="button" id="toolErase" aria-pressed="false">橡皮擦</button>
+          </div>
+          <canvas class="px back-edit" id="cvBackEdit" width="256" height="256" aria-label="BackFace 像素编辑器"></canvas>
+          <div class="tool-pane" id="pagePaint">
+            <div class="brow-color">
+              <label>颜色<input type="color" id="cBrush" value="#ffffff"></label>
+            </div>
+          </div>
+          <div class="tool-pane" id="pagePick" hidden>
+            <p class="hint">点击编辑器中的一个方格即可复制其颜色，之后会自动切换回画笔。</p>
+            <div class="pick-bar" id="pickBar"><span id="hexPick"></span></div>
+          </div>
+          <div class="tool-pane" id="pageErase" hidden>
+            <p class="hint">在编辑器中点击或拖动，可将方格恢复为自动生成的结果。</p>
+            <div class="brow-color"><button type="button" class="ghost" id="resetBack" disabled>重置所有涂改</button></div>
+          </div>
+        </div>
+        <div class="faces">
+          <figure><canvas class="px face" id="cvSrc" width="128" height="128" aria-label="原始脸部"></canvas><figcaption>原始脸部</figcaption></figure>
+          <figure><canvas class="px face" id="cvBack" width="128" height="128" aria-label="BackFace"></canvas><figcaption>BackFace</figcaption></figure>
+          <figure><canvas class="px face" id="cvBlink" width="128" height="128" aria-label="BlinkFace"></canvas><figcaption>BlinkFace</figcaption></figure>
+        </div>
+        <div class="legend"><span><i style="background:#3c78ff"></i>瞳孔区域</span><span><i style="background:#ff8c00"></i>眉毛行</span></div>
+        <figure class="result">
+          <canvas class="px out" id="cvOut" width="64" height="64" aria-label="表情皮肤结果"></canvas>
+          <figcaption class="hint">64&times;64 皮肤结果</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <fieldset>
+      <legend>这张图片是给谁的？</legend>
+      <div class="seg">
+        <label><input type="radio" name="target" value="alex" id="tAlex"><span>Alex</span></label>
+        <label><input type="radio" name="target" value="steve" id="tSteve"><span>Steve</span></label>
+      </div>
+    </fieldset>
+    <p class="target-note" id="targetNote">请选择 Alex 或 Steve。</p>
+    <button type="button" id="addBtn" disabled>添加到列表</button>
+  </section>
+
+  <section class="step" aria-labelledby="h3s">
+    <div class="step-head"><span class="num">3</span><h2 id="h3s">生成新资源包</h2></div>
+    <ul class="queue" id="queue"></ul>
+    <button type="button" id="buildBtn" disabled>生成并下载</button>
+    <div class="bar" id="bar" hidden><i id="barFill"></i></div>
+    <p class="status" id="buildStatus" role="status"></p>
+  </section>
+</main>
+
+<footer class="site-footer" aria-label="社交媒体链接">
+  <div class="footer-brand"><span class="footer-brand-mark" aria-hidden="true">✦</span><span>By Ancxliy</span></div>
+  <p class="footer-copy">关注社交媒体和社区频道，查看最新更新、作品和工具。</p>
+  <nav class="social-links" aria-label="社交媒体与支持">
+    <a class="social-link" href="https://www.curseforge.com/members/ancraff/projects" target="_blank" rel="noopener noreferrer" aria-label="Ancraff 在 CurseForge 上的项目">◈ CurseForge</a>
+    <a class="social-link" href="https://www.tiktok.com/@ancxliy" target="_blank" rel="noopener noreferrer" aria-label="TikTok Ancxliy">♪ TikTok</a>
+    <a class="social-link" href="https://whatsapp.com/channel/0029VbC6EFh7NoZyedAeCX2j" target="_blank" rel="noopener noreferrer" aria-label="Ancxliy 的 WhatsApp 频道">◉ WA 频道</a>
+    <a class="social-link" href="https://sociabuzz.com/ancxliy/tribe" target="_blank" rel="noopener noreferrer" aria-label="在 Sociabuzz 上支持 Ancxliy">♡ 支持</a>
+  </nav>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="script.js" defer></script>
+</body>
+</html>
